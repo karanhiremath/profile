@@ -38,6 +38,22 @@ else
     echo "Added ~/.local/bin to PATH in ~/.zshrc"
 fi
 
+# mise shims in ~/.zshenv so shells that aren't interactive (agents, scripts, IDEs) get
+# repo-pinned tools. Interactive shells also get them from bin/zsh/interactive.zsh.
+touch ~/.zshenv
+if grep -q 'mise}/shims' ~/.zshenv 2>/dev/null; then
+    echo "✓ mise shims already in ~/.zshenv"
+else
+    cat >> ~/.zshenv <<'EOF'
+# mise shims for every zsh, including non-interactive ones (agents, scripts, IDEs).
+# Interactive shells also get these from ~/src/profile/bin/zsh/interactive.zsh.
+_mise_shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+[[ -d "$_mise_shims" && ":$PATH:" != *":$_mise_shims:"* ]] && export PATH="$_mise_shims:$PATH"
+unset _mise_shims
+EOF
+    echo "Added mise shims to PATH in ~/.zshenv"
+fi
+
 # --- Prerequisites ---
 
 # Install cargo (needed for bin/pc — the Rust pi-code session manager)
